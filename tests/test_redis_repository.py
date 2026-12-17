@@ -12,9 +12,6 @@ from fastapi.testclient import TestClient
 from app.main import create_app
 from app.repository import Link, RedisLinkRepository
 
-# TODO 6: ลบบรรทัด pytestmark ข้างล่างนี้ เมื่อเขียน TODO 1-5 เสร็จ แล้วรัน make test ให้ผ่านทุกข้อ
-pytestmark = pytest.mark.skip(reason="TODO: ยังไม่ได้เขียน RedisLinkRepository")
-
 
 def make_link(code="abc123", url="https://example.com"):
     return Link(code=code, url=url, clicks=0, created_at="2026-09-28T00:00:00+00:00")
