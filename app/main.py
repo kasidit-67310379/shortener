@@ -8,17 +8,26 @@ import time
 from fastapi import FastAPI, Request
 
 from app.api import links, web
-from app.config import load_settings
+from app.config import Settings, load_settings
 from app.logging_setup import setup_logging
-from app.repository import SQLiteLinkRepository
+from app.repository import LinkRepository, SQLiteLinkRepository
 from app.service import LinkService
+
+
+def create_repository(settings: Settings) -> LinkRepository:
+    """เลือกที่เก็บข้อมูลตาม env var STORAGE (sqlite หรือ redis)"""
+    # TODO 5: ถ้า settings.storage == "redis" ให้สร้าง client แล้วคืน RedisLinkRepository(client)
+    #   client = redis.Redis.from_url(settings.redis_url, decode_responses=True,
+    #                                 socket_connect_timeout=2, socket_timeout=2)
+    #   (ต้อง import redis และ RedisLinkRepository ที่ด้านบนของไฟล์ด้วย)
+    return SQLiteLinkRepository(settings.database_path)
 
 
 def create_app() -> FastAPI:
     settings = load_settings()
     log = setup_logging(settings.log_level)
 
-    repo = SQLiteLinkRepository(settings.database_path)
+    repo = create_repository(settings)
     app = FastAPI(title="ลิงก์สั้น")
     app.state.service = LinkService(repo, settings.base_url)
 
@@ -44,7 +53,7 @@ def create_app() -> FastAPI:
 
     log.info(
         "แอปพร้อมทำงาน",
-        extra={"base_url": settings.base_url, "database_path": settings.database_path},
+        extra={"base_url": settings.base_url, "storage": settings.storage},
     )
     return app
 
