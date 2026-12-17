@@ -1,0 +1,20 @@
+# รายการไฟล์ที่ docker build ไม่ต้องส่งเข้า build context
+# ทำให้ build เร็วขึ้น image เล็กลง และกันไม่ให้ความลับ (.env) หลุดเข้าไปใน image
+# TODO 10: เขียนบรรทัดละหนึ่งรูปแบบ แทนคอมเมนต์สี่บรรทัดข้างล่างนี้
+#   - venv ของเครื่อง และ cache ของ Python (โฟลเดอร์ __pycache__ กับไฟล์ .pyc)
+#   - ไฟล์ SQLite ที่ลงท้ายด้วย .db และไฟล์ความลับ .env
+#   - ประวัติ Git, cache ของ pytest และ ruff, ไฟล์ .coverage และโฟลเดอร์ htmlcov
+#   - โฟลเดอร์ tests และตัว Dockerfile กับ compose.yaml เอง (แอปไม่ต้องใช้ตอนรัน)
+.venv/
+__pycache__/
+*.pyc
+*.db
+.env
+.git/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+tests/
+Dockerfile
+compose.yaml
