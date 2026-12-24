@@ -47,3 +47,17 @@ down:  ## หยุดและลบ container (ข้อมูลใน volume
 
 logs:  ## ดู log ของแอปแบบต่อเนื่อง (Ctrl+C เพื่อออก)
 	docker compose logs -f app
+
+# ---------- บทที่ 5: CI ด้วย Jenkins ----------
+# Jenkins อยู่ใน jenkins/compose.yaml ต้องรู้ gid ของ docker.sock เพื่อให้ Jenkins สั่ง docker ได้
+JENKINS_COMPOSE = DOCKER_GID=$$(stat -c %g /var/run/docker.sock) docker compose -f jenkins/compose.yaml
+.PHONY: jenkins-up jenkins-down jenkins-logs
+
+jenkins-up:  ## build image ของ Jenkins แล้วเปิดที่ http://localhost:18080 (user admin)
+	$(JENKINS_COMPOSE) up -d --build
+
+jenkins-down:  ## หยุด Jenkins (ข้อมูล job/ประวัติ build ยังอยู่ใน volume jenkins_home)
+	$(JENKINS_COMPOSE) down
+
+jenkins-logs:  ## ดู log ของ Jenkins (Ctrl+C เพื่อออก)
+	$(JENKINS_COMPOSE) logs -f jenkins

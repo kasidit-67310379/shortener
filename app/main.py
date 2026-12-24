@@ -18,6 +18,9 @@ from app.service import LinkService
 def create_repository(settings: Settings) -> LinkRepository:
     """เลือกที่เก็บข้อมูลตาม env var STORAGE (sqlite หรือ redis)"""
     if settings.storage == "redis":
+        # from_url ยังไม่ต่อ Redis จริง จะต่อเมื่อใช้คำสั่งแรก จึงเปิดแอปได้แม้ Redis ยังไม่พร้อม
+        # ตั้ง timeout ไว้ ถ้า Redis ล่ม /healthz จะตอบ 503 ภายในไม่กี่วินาที ไม่ค้าง
+        # (timeout 2 วินาที บวกการลองใหม่อัตโนมัติของ redis-py)
         client = redis.Redis.from_url(
             settings.redis_url,
             decode_responses=True,
