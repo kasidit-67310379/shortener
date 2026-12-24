@@ -48,7 +48,7 @@ jobs:
             cpsScm {
               scm {
                 git {
-                  remote { url('\${APP_REPO_URL:-file:///repos/shortener}') }
+                  remote { url('${APP_REPO_URL:-file:///repos/shortener}') }
                   branch('*/${APP_REPO_BRANCH:-main}')
                 }
               }
