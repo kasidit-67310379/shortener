@@ -77,10 +77,6 @@ docker image inspect -f '{{.Config.User}}' shortener:ch04    # ต้องไ�
 
 ## CI ด้วย Jenkins (บทที่ 5)
 
-โค้ดตั้งต้นของ lab: Jenkins พร้อมใช้แล้ว แต่ `Jenkinsfile` ยังเป็นโครงที่แต่ละ stage แค่พิมพ์ข้อความ (TODO 2-10)
-และ `jenkins/casc.yaml` ยังไม่มี job `shortener-ci` (TODO 1) ทำตามใบงาน `lab/ch05.md`
-
-
 ```bash
 # ครั้งแรก: ทำโฟลเดอร์นี้เป็น git repo (Jenkins ดึงเฉพาะงานที่ commit แล้วบน branch main)
 git init -b main && git add -A && git commit -m "feat: เริ่ม CI ด้วย Jenkins"
