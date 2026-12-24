@@ -42,22 +42,18 @@ jobs:
           }
         }
       }
-  # TODO 1: เพิ่ม job ชื่อ shortener-ci แบบ pipelineJob ที่ดึง Jenkinsfile จาก git repo (cpsScm)
-  #   - url ของ repo ใช้ค่า ${APP_REPO_URL:-file:///repos/shortener} (repo บนเครื่อง หรือ URL ของ GitHub)
-  #   - branch ใช้ '*/${APP_REPO_BRANCH:-main}'
-  #   - scriptPath คือ 'Jenkinsfile'
-  # โครงให้เติม (ลบ # หน้าบรรทัดแล้วแทน ... ด้วยค่าที่ถูกต้อง):
-  # - script: |
-  #     pipelineJob('shortener-ci') {
-  #       definition {
-  #         cpsScm {
-  #           scm {
-  #             git {
-  #               remote { url('...') }
-  #               branch('...')
-  #             }
-  #           }
-  #           scriptPath('...')
-  #         }
-  #       }
-  #     }
+  - script: |
+      pipelineJob('shortener-ci') {
+          definition {
+            cpsScm {
+              scm {
+                git {
+                  remote { url('\${APP_REPO_URL:-file:///repos/shortener}') }
+                  branch('*/\${APP_REPO_BRANCH:-main}')
+                }
+              }
+              scriptPath('Jenkinsfile')
+              lightweight(true)
+            }
+          }
+        }
