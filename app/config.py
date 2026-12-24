@@ -3,7 +3,6 @@
 โค้ดชุดเดียวกันใช้ได้ทุก environment (dev/staging/prod) แค่เปลี่ยนค่า env var
 """
 
-import json
 import os
 from dataclasses import dataclass
 
