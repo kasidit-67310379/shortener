@@ -5,9 +5,13 @@ pipeline {
     agent any
 
     options {
-        skipDefaultCheckout()  // ดึงโค้ดเองใน stage Checkout
-        // TODO 2: ถ้า build ค้างเกิน 15 นาทีให้ยกเลิก (timeout) และไม่ให้ build ซ้อนกัน (disableConcurrentBuilds)
-        //         แล้วเพิ่มบล็อก triggers { pollSCM('H/5 * * * *') } ต่อจาก options ให้ Jenkins ตรวจ commit ใหม่เอง
+        timeout(time: 15, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '20'))
+        disableConcurrentBuilds()
+        skipDefaultCheckout() // ดึงโค้ดเองใน stage Checkout
+    }
+    triggers {
+        pollSCM('H/5 * * * *')
     }
 
     environment {
@@ -19,12 +23,12 @@ pipeline {
             steps {
                 script {
                     def scmVars = checkout scm
-                    // TODO 3: เก็บรหัส commit แบบสั้น 7 ตัวไว้ใน env.GIT_SHORT
-                    //         แล้วตั้ง env.IMAGE_TAG = "<เลข build>-<รหัส commit สั้น>"
-                    echo "ดึงโค้ด commit ${scmVars.GIT_COMMIT} แล้ว"
+                    env.GIT_SHORT = scmVars.GIT_COMMIT.substring(0, 7)
+                    env.IMAGE_TAG = "${env.BUILD_NUMBER}-${env.GIT_SHORT}"
+                }
+                echo "จะ build image ${IMAGE_NAME}:${IMAGE_TAG}"
                 }
             }
-        }
 
         stage('Lint') {
             // TODO 4: รัน stage นี้ใน container python:3.12-slim (agent docker + reuseNode true)
