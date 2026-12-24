@@ -1,0 +1,63 @@
+# ค่าตั้งค่าของ Jenkins ทั้งหมดในไฟล์เดียว (Jenkins Configuration as Code: JCasC)
+# ${ชื่อ} คือค่าจาก env var ของ container (ตั้งใน compose.yaml)  ${ชื่อ:-ค่า} = ใช้ "ค่า" ถ้าไม่ได้ตั้งไว้
+jenkins:
+  systemMessage: "Jenkins ของวิชา DevOps Engineering (ตั้งค่าด้วย JCasC ห้ามแก้ผ่านหน้าเว็บ)"
+  # controller รัน build เองได้ 2 งานพร้อมกัน (ห้องเรียนไม่มีเครื่อง agent แยก)
+  numExecutors: 2
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "${JENKINS_ADMIN_ID:-admin}"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+unclassified:
+  location:
+    url: "${JENKINS_URL:-http://localhost:18080/}"
+
+jobs:
+  # job ตัวอย่าง: pipeline สั้นๆ ที่เขียนสคริปต์ไว้ใน job เลย ใช้ลองกด Build ครั้งแรก
+  - script: |
+      pipelineJob('hello-pipeline') {
+        description('ตัวอย่าง pipeline แบบ declarative ที่เล็กที่สุด')
+        definition {
+          cps {
+            sandbox(true)
+            script('''
+              pipeline {
+                agent any
+                stages {
+                  stage('Hello') {
+                    steps {
+                      echo 'สวัสดีจาก Jenkins'
+                      sh 'docker version --format "Docker ของเครื่อง: {{.Server.Version}}"'
+                    }
+                  }
+                }
+              }
+            '''.stripIndent())
+          }
+        }
+      }
+  # TODO 1: เพิ่ม job ชื่อ shortener-ci แบบ pipelineJob ที่ดึง Jenkinsfile จาก git repo (cpsScm)
+  #   - url ของ repo ใช้ค่า ${APP_REPO_URL:-file:///repos/shortener} (repo บนเครื่อง หรือ URL ของ GitHub)
+  #   - branch ใช้ '*/${APP_REPO_BRANCH:-main}'
+  #   - scriptPath คือ 'Jenkinsfile'
+  # โครงให้เติม (ลบ # หน้าบรรทัดแล้วแทน ... ด้วยค่าที่ถูกต้อง):
+  # - script: |
+  #     pipelineJob('shortener-ci') {
+  #       definition {
+  #         cpsScm {
+  #           scm {
+  #             git {
+  #               remote { url('...') }
+  #               branch('...')
+  #             }
+  #           }
+  #           scriptPath('...')
+  #         }
+  #       }
+  #     }

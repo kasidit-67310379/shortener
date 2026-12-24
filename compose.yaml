@@ -1,5 +1,7 @@
-# รันแอปลิงก์สั้นด้วย docker compose:  docker compose up -d --build
-# ตอนนี้มีแค่แอปที่เก็บข้อมูลใน SQLite ภายใน container (ลบ container เมื่อไร ข้อมูลหายหมด)
+# รันแอปลิงก์สั้นคู่กับ Redis ด้วยคำสั่งเดียว:  docker compose up -d --build
+# เปิดเว็บที่ http://localhost:8000 (เปลี่ยนพอร์ตได้ด้วย APP_PORT=8080 docker compose up -d)
+# ทั้งสอง service อยู่ใน network เดียวกันที่ compose สร้างให้ (ชื่อ <โปรเจกต์>_default)
+# จึงเรียกกันด้วยชื่อ service ได้เลย เช่น แอปต่อ Redis ที่ redis://redis:6379/0
 
 services:
   app:
@@ -14,11 +16,12 @@ services:
       LOG_LEVEL: INFO
     depends_on:
       redis:
-        condition: service_healthy
+        condition: service_healthy  # รอให้ Redis ตอบ PING ได้ก่อน แล้วจึงเปิดแอป
     restart: unless-stopped
 
   redis:
     image: redis:8-alpine
+    # --appendonly yes: บันทึกทุกคำสั่งเขียนลงดิสก์ (/data) ข้อมูลไม่หายเมื่อ container ถูกสร้างใหม่
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
       - redis-data:/data
@@ -28,6 +31,7 @@ services:
       timeout: 3s
       retries: 5
     restart: unless-stopped
+    # ไม่เปิดพอร์ต 6379 ออกนอกเครื่อง: มีแค่แอปใน network เดียวกันที่ต้องคุยกับ Redis
 
 volumes:
-  redis-data:
+  redis-data:  # named volume: Docker ดูแลที่เก็บให้ ลบด้วย docker compose down -v เท่านั้น

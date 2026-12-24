@@ -1,0 +1,14 @@
+# plugin ของ Jenkins ที่ต้องใช้ (ชื่อ:เวอร์ชัน) ตรวจเวอร์ชันล่าสุดจาก plugins.jenkins.io เมื่อ 28 ก.ย. 2026
+# plugin ที่ต้องใช้ร่วม (dependency) jenkins-plugin-cli จะดาวน์โหลดให้เอง
+# ตั้งค่า Jenkins จากไฟล์ casc.yaml (Jenkins Configuration as Code: JCasC)
+configuration-as-code:2147.v8a_8d38668c72
+# สร้าง job ด้วยโค้ด (ใช้ใน casc.yaml ส่วน jobs)
+job-dsl:3732.v9a_c49a_61a_313
+# ชุด plugin ของ Pipeline ทั้งหมด รวม declarative pipeline และ declarative linter
+workflow-aggregator:608.v67378e9d3db_1
+# ดึงโค้ดจาก git repo (GitHub หรือ repo บนเครื่อง)
+git:5.11.0
+# อ่านไฟล์ผลทดสอบแบบ JUnit XML แล้วแสดงเป็นหน้า Test Result
+junit:1458.1460.vd53b_087eeb_2c
+# ใช้ image ของ Docker เป็น agent ได้ เช่น agent { docker { image 'python:3.12-slim' } }
+docker-workflow:653.v2f2c08eff0ec
