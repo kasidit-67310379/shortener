@@ -48,13 +48,21 @@ pipeline {
         }
 
         stage('Test') {
-            // TODO 6: ใช้ agent แบบเดียวกับ stage Lint
-            steps {
-                // TODO 7: รัน pytest ให้เขียนผลเป็น JUnit XML ที่ reports/junit.xml และ coverage ที่ reports/coverage.xml
-                echo 'TODO: test ด้วย pytest'
+            agent {
+                docker {
+                    image 'python:3.12-slim'
+                    reuseNode true
+                }
             }
-            // TODO 8: เพิ่ม post { always { ... } } เรียก junit กับ reports/junit.xml
-            //         และ archiveArtifacts ไฟล์ reports/coverage.xml
+            steps {
+                sh 'rm -rf reports && .venv/bin/pytest --junitxml=reports/junit.xml --cov-report=xml:reports/coverage.xml'
+            }
+            post {
+                always {
+                    junit 'reports/junit.xml'
+                    archiveArtifacts allowEmptyArchive: true, artifacts: 'reports/coverage.xml'
+                }
+            }
         }
 
         stage('Build Image') {
